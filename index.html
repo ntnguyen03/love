@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tỏ Tình Đáng Yêu</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffb6c1 0%, #ffe4e1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .container {
+            background: rgba(255,255,255,0.8);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(255,182,193,0.3);
+            padding: 40px 32px 32px 32px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .cute-img {
+            width: 120px;
+            margin-bottom: 16px;
+            animation: bounce 1.5s infinite alternate;
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-16px); }
+        }
+        .message {
+            font-size: 1.5rem;
+            color: #d72660;
+            margin-bottom: 32px;
+            font-weight: bold;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+        }
+        .btn {
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            font-weight: bold;
+        }
+        .btn-yes {
+            background: #ff69b4;
+            color: white;
+            box-shadow: 0 2px 8px #ffb6c1;
+        }
+        .btn-yes:hover {
+            background: #d72660;
+            transform: scale(1.1);
+        }
+        .btn-no {
+            background: #fff;
+            color: #d72660;
+            border: 2px solid #d72660;
+            position: relative;
+        }
+        /* Hiệu ứng trái tim rơi */
+        .heart {
+            position: fixed;
+            top: -40px;
+            font-size: 2rem;
+            color: #ff69b4;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0.7;
+            }
+        }
+        /* Hiệu ứng chúc mừng */
+        .confetti {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+        .confetti.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img class="cute-img" src="cute.jpg" alt="Cute Couple" />
+        <div class="message">Cậu có đồng ý làm người yêu tớ không? 💖</div>
+        <div class="buttons">
+            <button class="btn btn-yes">Đồng ý</button>
+            <button class="btn btn-no">Không</button>
+        </div>
+    </div>
+    <canvas class="confetti"></canvas>
+    <script>
+        // Hiệu ứng trái tim rơi
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createHeart, 400);
+
+        // Nút Không chạy khi di chuột vào
+        const btnNo = document.querySelector('.btn-no');
+        btnNo.addEventListener('mouseenter', function() {
+            const container = document.querySelector('.container');
+            const rect = container.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+            let x, y;
+            do {
+                x = Math.random() * (rect.width - btnRect.width);
+                y = Math.random() * (rect.height - btnRect.height - 60) + 60;
+            } while (Math.abs(x - btnRect.left) < 40 && Math.abs(y - btnRect.top) < 40);
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        });
+        // Đặt lại vị trí khi rời chuột khỏi container
+        document.querySelector('.container').addEventListener('mouseleave', function() {
+            btnNo.style.position = 'relative';
+            btnNo.style.left = '';
+            btnNo.style.top = '';
+        });
+
+        // Hiệu ứng chúc mừng khi bấm Đồng ý
+        const btnYes = document.querySelector('.btn-yes');
+        btnYes.addEventListener('click', function() {
+            showConfetti();
+            document.querySelector('.message').innerHTML = 'Yêu cậu nhiều lắm! 💘';
+            document.querySelector('.buttons').style.display = 'none';
+        });
+
+        // Confetti đơn giản bằng canvas
+        function showConfetti() {
+            const canvas = document.querySelector('.confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.add('active');
+            let pieces = [];
+            for (let i = 0; i < 120; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 8 + 4,
+                    c: `hsl(${Math.random()*360},80%,70%)`,
+                    s: Math.random() * 2 + 1,
+                    d: Math.random() * 2 * Math.PI
+                });
+            }
+            let t = 0;
+            function draw() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                for (let p of pieces) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, 2*Math.PI);
+                    ctx.fillStyle = p.c;
+                    ctx.fill();
+                    p.y += p.s + Math.sin(t/10 + p.d)*1.5;
+                    p.x += Math.sin(t/15 + p.d)*2;
+                    if (p.y > canvas.height) p.y = -10;
+                }
+                t++;
+                if (t < 180) requestAnimationFrame(draw);
+                else canvas.classList.remove('active');
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
